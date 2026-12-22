@@ -1,0 +1,133 @@
+{
+  "name": "Campaign",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "source_handles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scraped_handles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "enrich_batch": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "target_leads": {
+      "type": "number",
+      "default": 50
+    },
+    "expansion_round": {
+      "type": "number",
+      "default": 0
+    },
+    "max_following_per_handle": {
+      "type": "number",
+      "default": 300
+    },
+    "min_followers": {
+      "type": "number",
+      "default": 1000
+    },
+    "max_followers": {
+      "type": "number",
+      "default": 50000
+    },
+    "leads_found": {
+      "type": "number",
+      "default": 0
+    },
+    "leads_kept": {
+      "type": "number",
+      "default": 0
+    },
+    "leads_rejected": {
+      "type": "number",
+      "default": 0
+    },
+    "auto_expand": {
+      "type": "boolean",
+      "default": false
+    },
+    "active_only": {
+      "type": "boolean",
+      "default": false
+    },
+    "adult_only": {
+      "type": "boolean",
+      "default": false
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "following",
+        "enrich",
+        "posts",
+        "adult",
+        "done",
+        "error"
+      ],
+      "default": "draft"
+    },
+    "stage_started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_checked": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "apify_run_id": {
+      "type": "string"
+    },
+    "apify_dataset_id": {
+      "type": "string"
+    },
+    "error_message": {
+      "type": "string"
+    },
+    "app_url": {
+      "type": "string",
+      "description": "URL de Roster qui a lancé la campagne, pour le webhook"
+    },
+    "processing_started_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "processing_token": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "source_handles"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}
