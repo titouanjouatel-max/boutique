@@ -1,0 +1,53 @@
+{
+  "name": "RecruitmentAccount",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "team_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "team_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.team_id": "{{user.id}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team_id": "{{user.data.team_id}}"
+            },
+            {
+              "data.team_id": {
+                "$ne": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

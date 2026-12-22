@@ -1,0 +1,100 @@
+{
+  "name": "CrmLead",
+  "type": "object",
+  "properties": {
+    "team_id": {
+      "type": "string"
+    },
+    "recruitment_account_id": {
+      "type": "string"
+    },
+    "handle": {
+      "type": "string"
+    },
+    "plateforme": {
+      "type": "string",
+      "enum": [
+        "Instagram",
+        "TikTok",
+        "Autre"
+      ],
+      "default": "Instagram"
+    },
+    "nombre_abonnes": {
+      "type": "string"
+    },
+    "niche": {
+      "type": "string"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "Nouveau",
+        "Contacté",
+        "Répondu",
+        "Appel réservé",
+        "En négociation",
+        "Signé",
+        "Perdu"
+      ],
+      "default": "Nouveau"
+    },
+    "sort_order": {
+      "type": "number"
+    },
+    "date_prochain_suivi": {
+      "type": "string",
+      "format": "date"
+    },
+    "date_ajout": {
+      "type": "string",
+      "format": "date"
+    },
+    "date_dernier_contact": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "handle"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.data.team_id}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team_id": "{{user.data.team_id}}"
+            },
+            {
+              "data.team_id": {
+                "$ne": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

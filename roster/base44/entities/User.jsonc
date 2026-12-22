@@ -1,0 +1,28 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "plan": {
+      "type": "string",
+      "enum": ["free", "starter", "pro", "enterprise"],
+      "default": "free"
+    },
+    "nickname": { "type": "string" },
+    // Le propriétaire d'équipe a team_id = son propre id
+    "team_id": { "type": "string" },
+    "team_role": {
+      "type": "string",
+      "enum": ["membre", "admin"],
+      "default": "membre"
+    },
+    "perms": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["comptes", "leads", "recrutement"] }
+    },
+    "language": {
+      "type": "string",
+      "enum": ["fr", "en"],
+      "default": "fr"
+    }
+  }
+}

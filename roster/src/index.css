@@ -1,0 +1,111 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: 225 33% 98%;
+    --foreground: 225 30% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 225 30% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 225 30% 10%;
+    --primary: 246 83% 60%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 225 25% 94%;
+    --secondary-foreground: 225 30% 14%;
+    --muted: 225 25% 94%;
+    --muted-foreground: 220 12% 44%;
+    --accent: 246 55% 94%;
+    --accent-foreground: 246 55% 30%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 225 20% 87%;
+    --input: 225 20% 87%;
+    --ring: 246 83% 60%;
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --sidebar-background: 225 35% 96%;
+    --sidebar-foreground: 225 25% 20%;
+    --sidebar-primary: 246 83% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 246 55% 92%;
+    --sidebar-accent-foreground: 246 55% 28%;
+    --sidebar-border: 225 20% 87%;
+    --sidebar-ring: 246 83% 60%;
+    --radius: 0.5rem;
+    --font-heading: ui-sans-serif, system-ui, sans-serif;
+    --font-body: ui-sans-serif, system-ui, sans-serif;
+    --font-display: ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: 225 39% 7%;
+    --foreground: 210 20% 98%;
+    --card: 224 34% 11%;
+    --card-foreground: 210 20% 98%;
+    --popover: 224 34% 11%;
+    --popover-foreground: 210 20% 98%;
+    --primary: 246 83% 66%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 225 25% 16%;
+    --secondary-foreground: 210 20% 98%;
+    --muted: 225 25% 16%;
+    --muted-foreground: 220 14% 65%;
+    --accent: 225 25% 20%;
+    --accent-foreground: 210 20% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 225 25% 18%;
+    --input: 225 25% 18%;
+    --ring: 246 83% 66%;
+    --chart-1: 246 83% 66%;
+    --chart-2: 158 64% 42%;
+    --chart-3: 38 92% 50%;
+    --chart-4: 270 80% 66%;
+    --chart-5: 330 80% 60%;
+    --sidebar-background: 226 43% 9%;
+    --sidebar-foreground: 210 20% 92%;
+    --sidebar-primary: 246 83% 66%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 246 40% 22%;
+    --sidebar-accent-foreground: 210 20% 98%;
+    --sidebar-border: 225 25% 18%;
+    --sidebar-ring: 246 83% 66%;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer base {
+  /* Thème global de l'app Roster, posé sur la racine d'AppLayout */
+  .app-theme {
+    --radius: 0.75rem;
+    --font-heading: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+  }
+}

@@ -1,0 +1,260 @@
+{
+  "name": "AccountGroup",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "parent_id": {
+      "type": "string"
+    },
+    "workspace_id": {
+      "type": "string"
+    },
+    "board_id": {
+      "type": "string"
+    },
+    "team_id": {
+      "type": "string"
+    },
+    "color": {
+      "type": "string"
+    },
+    "sort_order": {
+      "type": "number",
+      "default": 0
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "category_columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "column_types": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "text",
+          "link",
+          "status"
+        ]
+      }
+    },
+    "category_column_types": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "text",
+          "link",
+          "status"
+        ]
+      }
+    },
+    "column_widths": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 80,
+        "maximum": 480
+      }
+    },
+    "category_column_widths": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 80,
+        "maximum": 480
+      }
+    },
+    "category_fields": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "status_options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "slate",
+              "red",
+              "orange",
+              "amber",
+              "green",
+              "blue",
+              "violet",
+              "pink"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "color"
+        ]
+      }
+    },
+    "status_options_by_column": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string",
+              "enum": [
+                "slate",
+                "red",
+                "orange",
+                "amber",
+                "green",
+                "blue",
+                "violet",
+                "pink"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "color"
+          ]
+        }
+      }
+    },
+    "category_status_options_by_column": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string",
+              "enum": [
+                "slate",
+                "red",
+                "orange",
+                "amber",
+                "green",
+                "blue",
+                "violet",
+                "pink"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "color"
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.data.team_id}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team_id": "{{user.data.team_id}}"
+            },
+            {
+              "data.team_id": {
+                "$ne": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.data.team_id}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team_id": "{{user.data.team_id}}"
+            },
+            {
+              "data.team_id": {
+                "$ne": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.data.team_id}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team_id": "{{user.data.team_id}}"
+            },
+            {
+              "data.team_id": {
+                "$ne": null
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

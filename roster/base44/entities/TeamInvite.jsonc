@@ -1,0 +1,23 @@
+{
+  "name": "TeamInvite",
+  "type": "object",
+  "properties": {
+    "token": { "type": "string" },
+    "team_id": { "type": "string" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "used": { "type": "boolean", "default": false },
+    "used_by_email": { "type": "string" }
+  },
+  "required": ["token", "team_id", "expires_at"],
+  "rls": {
+    "read": {
+      "$or": [
+        { "created_by_id": "{{user.id}}" },
+        { "created_by_id": "{{user.data.team_id}}" }
+      ]
+    },
+    "create": { "created_by_id": "{{user.id}}" },
+    "update": { "created_by_id": "{{user.id}}" },
+    "delete": { "created_by_id": "{{user.id}}" }
+  }
+}
