@@ -118,9 +118,7 @@ export default function LeadDetailPanel({
         <div className="flex items-center gap-3 p-5 border-b">
           <LeadAvatar handle={lead.handle} className="w-12 h-12 bg-primary/20 text-lg" />
           <div className="min-w-0 space-y-1">
-            <SheetTitle translate="no" className="truncate">
-              {lead.handle}
-            </SheetTitle>
+            <SheetTitle className="truncate">{lead.handle}</SheetTitle>
             <Badge className={cn("border-0 shadow-none", colors.bg, colors.text)}>
               {stageLabel(form.stage)}
             </Badge>

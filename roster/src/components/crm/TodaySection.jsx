@@ -28,7 +28,7 @@ export default function TodaySection({
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <DashboardCard icon={Flame} title={`Relances à faire (${dueCount})`}>
+      <DashboardCard icon={Flame} title={<>Relances à faire ({dueCount})</>}>
         <LeadList
           leads={dueLeads}
           emptyText="Aucune relance due aujourd'hui."
@@ -36,7 +36,7 @@ export default function TodaySection({
           {...rowProps}
         />
       </DashboardCard>
-      <DashboardCard icon={Sparkles} title={`À contacter (${newCount})`}>
+      <DashboardCard icon={Sparkles} title={<>À contacter ({newCount})</>}>
         <LeadList leads={newLeads} emptyText="Aucun nouveau lead à contacter." {...rowProps} />
       </DashboardCard>
     </div>

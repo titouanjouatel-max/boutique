@@ -36,13 +36,11 @@ export default function FollowUpRow({
         <LeadAvatar handle={lead.handle} className="w-9 h-9 bg-primary/20 text-xs" />
         <span className="min-w-0 space-y-1">
           <span className="flex items-center gap-2">
-            <span translate="no" className="font-semibold text-sm truncate">
-              {lead.handle}
-            </span>
+            <span className="font-semibold text-sm truncate">{lead.handle}</span>
             {daysOverdue > 0 && (
               <span className="flex shrink-0 items-center gap-1 text-[10px] text-red-500 font-medium">
                 <AlertTriangle className="w-3 h-3" />
-                {`${daysOverdue}j en retard`}
+                {daysOverdue}j en retard
               </span>
             )}
           </span>
@@ -56,7 +54,7 @@ export default function FollowUpRow({
             {daysSinceContact !== null && stage !== "Nouveau" && (
               <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
                 <Clock className="w-3 h-3" />
-                {`${daysSinceContact}j depuis contact`}
+                {daysSinceContact}j depuis contact
               </span>
             )}
           </span>

@@ -64,7 +64,6 @@ export default function ColumnValueInput({ value, placeholder, suggestions = [],
     >
       <Input
         ref={inputRef}
-        translate="no"
         aria-label={placeholder}
         autoComplete="off"
         value={text}
@@ -146,7 +145,6 @@ export default function ColumnValueInput({ value, placeholder, suggestions = [],
         matches.length > 0 &&
         createPortal(
           <div
-            translate="no"
             className="app-theme fixed z-50 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
             style={{ left: anchor.left, top: anchor.bottom + 4, width: anchor.width }}
           >

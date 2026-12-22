@@ -24,11 +24,11 @@ export default function PipelineCard({ lead, onClick, provided, deleteLead, edit
       <div className="flex items-start gap-2">
         <LeadAvatar handle={lead.handle} className="w-8 h-8 bg-primary/15 text-xs" />
         <div className="min-w-0 flex-1 space-y-1">
-          <p translate="no" className="font-semibold text-sm truncate">
+          <p className="font-semibold text-sm truncate">
             {lead.handle}
           </p>
           {chips.length > 0 && (
-            <div translate="no" className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-1">
               {chips.map((chip, index) => (
                 <span
                   key={index}

@@ -60,7 +60,7 @@ export default function WorkspaceHome({
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{board.name}</span>
                   <span className="block text-xs text-muted-foreground">
-                    {count} {count > 1 ? "comptes" : "compte"}
+                    {`${count} compte${count > 1 ? "s" : ""}`}
                   </span>
                 </span>
               </button>

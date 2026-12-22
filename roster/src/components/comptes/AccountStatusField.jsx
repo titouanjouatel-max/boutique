@@ -59,7 +59,6 @@ export default function AccountStatusField({
           disabled={disabled}
           title={label || "Status"}
           aria-label={label ? undefined : "Status"}
-          translate="no"
           className={cn(
             "block h-6 w-full truncate rounded-md border px-1.5 text-center text-xs",
             label ? tagClass(color) : "text-muted-foreground"
@@ -86,7 +85,6 @@ export default function AccountStatusField({
                   key={option.id}
                   type="button"
                   disabled={saving}
-                  translate="no"
                   onClick={() => choose(formatTag(option.label, option.color))}
                   className={cn(
                     "flex min-h-9 items-center justify-center gap-1 rounded-md border px-2 text-xs font-medium",

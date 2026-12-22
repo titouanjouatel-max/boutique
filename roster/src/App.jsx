@@ -2,12 +2,13 @@ import { useEffect } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter as Router, Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "@/components/app/AppLayout";
+import AutoTranslate from "@/components/app/AutoTranslate";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import ScrollToTop from "@/components/ScrollToTop";
 import UserNotRegisteredError from "@/components/UserNotRegisteredError";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider, useAuth } from "@/lib/AuthContext";
-import { FEEDBACK_REVIEW_ENABLED } from "@/lib/features";
+import { CAMPAIGNS_ENABLED, FEEDBACK_REVIEW_ENABLED } from "@/lib/features";
 import PageNotFound from "@/lib/PageNotFound";
 import { queryClientInstance } from "@/lib/query-client";
 import ForgotPassword from "@/pages/ForgotPassword";
@@ -16,6 +17,7 @@ import Join from "@/pages/Join";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import ResetPassword from "@/pages/ResetPassword";
+import CampaignDetail from "@/pages/app/CampaignDetail";
 import Comptes from "@/pages/app/Comptes";
 import Equipe from "@/pages/app/Equipe";
 import Feedback from "@/pages/app/Feedback";
@@ -59,6 +61,7 @@ function AuthenticatedApp() {
         <Route path="/app" element={<AppLayout />}>
           <Route index element={<Navigate to="/app/recrutement" replace />} />
           <Route path="recrutement" element={<Recrutement />} />
+          {CAMPAIGNS_ENABLED && <Route path="recrutement/:id" element={<CampaignDetail />} />}
           <Route path="comptes" element={<Comptes />} />
           <Route path="equipe" element={<Equipe />} />
           <Route path="mon-compte" element={<MonCompte />} />
@@ -76,6 +79,7 @@ export default function App() {
       <QueryClientProvider client={queryClientInstance}>
         <Router>
           <ScrollToTop />
+          <AutoTranslate />
           <AuthenticatedApp />
         </Router>
         <Toaster />

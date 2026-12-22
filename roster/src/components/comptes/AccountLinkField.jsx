@@ -33,7 +33,6 @@ export default function AccountLinkField({ value, onCommit, disabled = false }) 
             target="_blank"
             rel="noopener noreferrer"
             title={link.url}
-            translate="no"
             className="min-w-0 flex-1 truncate text-xs text-primary hover:underline"
           >
             {link.text || link.url}
@@ -56,7 +55,6 @@ export default function AccountLinkField({ value, onCommit, disabled = false }) 
               disabled={disabled}
               title="Modifier le lien"
               aria-label="Modifier le lien"
-              translate="no"
               className="h-6 w-full truncate rounded-md border px-1.5 text-left text-xs disabled:opacity-50"
             >
               {link.text}

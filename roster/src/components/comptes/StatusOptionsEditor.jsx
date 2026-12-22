@@ -46,7 +46,6 @@ export default function StatusOptionsEditor({ options, onSave, onCancel }) {
           <div key={option.id} className="flex items-center gap-2">
             <Input
               aria-label="Nom du statut"
-              translate="no"
               className={cn("h-8 text-xs md:text-xs", tagClass(option.color))}
               value={option.label}
               onChange={(event) => patch(option.id, { label: event.target.value })}

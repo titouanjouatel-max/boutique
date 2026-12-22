@@ -6,7 +6,6 @@ export default function LeadAvatar({ handle, className }) {
 
   return (
     <span
-      translate="no"
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full text-primary font-bold",
         className

@@ -1,0 +1,32 @@
+{
+  "name": "MoteurCampagnes",
+  "description": "Fait avancer toutes les campagnes en cours côté serveur, sans navigateur ouvert.",
+  "trigger": {
+    "config": {
+      "trigger_type": "scheduled",
+      "cron_expression": "*/5 * * * *",
+      "timezone": "Europe/Paris"
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "moteur_campagnes",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "advance": {
+          "call": "invoke_backend_function",
+          "with": { "function_name": "advanceCampaigns", "args": {} },
+          "then": "end",
+          "x-base44": {
+            "title": "Faire avancer les campagnes",
+            "description": "Toutes les 5 minutes"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -143,7 +143,7 @@ export default function OAuthConsent() {
         title={status === "approved" ? "Access granted" : "Access denied"}
       >
         <p className="text-sm text-muted-foreground text-center">
-          You can return to {client} and close this window.
+          {`You can return to ${client} and close this window.`}
         </p>
       </AuthLayout>
     );
@@ -158,7 +158,7 @@ export default function OAuthConsent() {
       <AuthError>{error}</AuthError>
       {tools.length > 0 ? (
         <div className="space-y-2 text-sm">
-          <p>It will be able to use these tools in {app}:</p>
+          <p>{`It will be able to use these tools in ${app}:`}</p>
           <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
             {tools.map((tool) => {
               const name = typeof tool === "string" ? tool : tool.title || tool.name;

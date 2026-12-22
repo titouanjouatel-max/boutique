@@ -42,7 +42,7 @@ export default function DeleteLeadButton({ lead, deleteLead, onDeleted, iconOnly
         <AlertDialogHeader>
           <AlertDialogTitle>Supprimer ce lead ?</AlertDialogTitle>
           <AlertDialogDescription>
-            Le lead <span translate="no">{lead.handle}</span> et tout son historique seront
+            Le lead <span>{lead.handle}</span> et tout son historique seront
             définitivement supprimés.
           </AlertDialogDescription>
         </AlertDialogHeader>

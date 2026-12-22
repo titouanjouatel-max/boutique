@@ -20,7 +20,7 @@ export default function LanguageCard({ user }) {
     setValue(key);
     await base44.auth.updateMe({ language: key });
     setLanguage(key);
-    // Recharge pour réappliquer la traduction du site (active au prompt 14).
+    // Recharge pour réappliquer la traduction à toute l'interface.
     window.location.reload();
   };
 

@@ -118,7 +118,7 @@ export default function DailyTarget({ relancesToday, totalRelancesDue, userId, a
             className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
           >
             <Edit3 className="w-3 h-3" />
-            {`Objectif : ${target} contacts/jour`}
+            Objectif : {target} contacts/jour
           </button>
         )}
       </div>

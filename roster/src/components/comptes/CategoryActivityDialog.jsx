@@ -39,7 +39,7 @@ export default function CategoryActivityDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="app-theme max-w-xl rounded-2xl">
         <DialogHeader>
-          <DialogTitle>Activité · {group.name}</DialogTitle>
+          <DialogTitle>{`Activité · ${group.name}`}</DialogTitle>
           <DialogDescription>Notes, fichiers et événements de toute cette branche.</DialogDescription>
         </DialogHeader>
         <Tabs value={tab} onValueChange={setTab}>
