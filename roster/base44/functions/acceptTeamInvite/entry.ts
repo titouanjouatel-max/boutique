@@ -27,6 +27,7 @@ Deno.serve(async (req) => {
       team_id: invite.team_id,
       team_role: "membre",
       perms: [],
+      comptes_team_id: null,
     });
     await admin.TeamInvite.update(invite.id, { used: true, used_by_email: user.email });
     return Response.json({ ok: true });

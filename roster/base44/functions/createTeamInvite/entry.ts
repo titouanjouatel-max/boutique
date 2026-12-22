@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
 
     const token = (crypto.randomUUID() + crypto.randomUUID()).replaceAll("-", "");
     const expires_at = new Date(Date.now() + INVITE_DURATION_MS).toISOString();
-    await base44.entities.TeamInvite.create({
+    await base44.asServiceRole.entities.TeamInvite.create({
       token,
       team_id: teamId,
       expires_at,

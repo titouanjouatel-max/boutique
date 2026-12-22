@@ -74,7 +74,7 @@
         {
           "$and": [
             {
-              "data.team_id": "{{user.data.team_id}}"
+              "data.team_id": "{{user.data.comptes_team_id}}"
             },
             {
               "data.team_id": {
@@ -93,7 +93,7 @@
         {
           "$and": [
             {
-              "data.team_id": "{{user.data.team_id}}"
+              "data.team_id": "{{user.data.comptes_team_id}}"
             },
             {
               "data.team_id": {
@@ -112,7 +112,7 @@
         {
           "$and": [
             {
-              "data.team_id": "{{user.data.team_id}}"
+              "data.team_id": "{{user.data.comptes_team_id}}"
             },
             {
               "data.team_id": {

@@ -118,7 +118,8 @@ export default function Comptes() {
     let nextWorkspaces = workspaceRows;
     let nextGroups = groupRows;
     const orphans = groupRows.filter((g) => !g.workspace_id);
-    if (orphans.length || !workspaceRows.length) {
+    // En lecture seule, la base refuse les écritures : on affiche les données telles quelles.
+    if (editable && (orphans.length || !workspaceRows.length)) {
       let target = workspaceRows[0];
       if (!target) {
         target = await Workspace.create({ name: "Espace principal", team_id: teamId });
@@ -129,7 +130,9 @@ export default function Comptes() {
       nextGroups = groupRows.map((g) => (g.workspace_id ? g : { ...g, workspace_id }));
     }
 
-    const migrated = await migrateAccountBoards(nextWorkspaces, nextGroups, boardRows, teamId);
+    const migrated = editable
+      ? await migrateAccountBoards(nextWorkspaces, nextGroups, boardRows, teamId)
+      : { boards: boardRows, groups: nextGroups };
     setBoards(migrated.boards);
     setWorkspaces(nextWorkspaces);
     setWorkspaceId((id) =>
@@ -147,7 +150,7 @@ export default function Comptes() {
     );
     setAccounts(accountRows);
     setLoading(false);
-  }, [teamId, setBoards]);
+  }, [teamId, editable, setBoards]);
 
   useEffect(() => {
     load().catch(() => {

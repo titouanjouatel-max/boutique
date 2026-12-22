@@ -9,15 +9,27 @@
     "used_by_email": { "type": "string" }
   },
   "required": ["token", "team_id", "expires_at"],
+  // Géré uniquement par les fonctions serveur
   "rls": {
     "read": {
-      "$or": [
-        { "created_by_id": "{{user.id}}" },
-        { "created_by_id": "{{user.data.team_id}}" }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
-    "create": { "created_by_id": "{{user.id}}" },
-    "update": { "created_by_id": "{{user.id}}" },
-    "delete": { "created_by_id": "{{user.id}}" }
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
   }
 }

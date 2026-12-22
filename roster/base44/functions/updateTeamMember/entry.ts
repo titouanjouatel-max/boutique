@@ -26,14 +26,25 @@ Deno.serve(async (req) => {
 
     if (remove) {
       // Le membre retiré redevient propriétaire de sa propre équipe.
-      await users.update(member_id, { team_id: member_id, team_role: "admin", perms: [] });
+      await users.update(member_id, {
+        team_id: member_id,
+        team_role: "admin",
+        perms: [],
+        comptes_team_id: null,
+      });
       return Response.json({ ok: true, removed: true });
     }
 
     const data: Record<string, unknown> = {};
     if (team_role === "admin" || team_role === "membre") data.team_role = team_role;
     if (Array.isArray(perms)) data.perms = perms.filter((p) => ALLOWED_PERMS.includes(p));
-    if (Object.keys(data).length) await users.update(member_id, data);
+    if (Object.keys(data).length) {
+      // Les règles d'accès des Comptes s'appuient sur ce champ.
+      const next = { ...target, ...data };
+      const canEditComptes = next.team_role === "admin" || (next.perms || []).includes("comptes");
+      data.comptes_team_id = canEditComptes ? teamId : null;
+      await users.update(member_id, data);
+    }
     return Response.json({ ok: true });
   } catch (error) {
     return fail(error.message, 500);

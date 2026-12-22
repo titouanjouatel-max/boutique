@@ -9,10 +9,54 @@
   },
   "required": ["type", "message", "page_path", "team_id"],
   "rls": {
-    "read": { "data.team_id": "{{user.data.team_id}}" },
-    "create": { "data.team_id": "{{user.data.team_id}}" },
+    "read": {
+      "$or": [
+        {
+          "data.team_id": "{{user.id}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team_id": "{{user.data.team_id}}"
+            },
+            {
+              "data.team_id": {
+                "$ne": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "data.team_id": "{{user.id}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team_id": "{{user.data.team_id}}"
+            },
+            {
+              "data.team_id": {
+                "$ne": null
+              }
+            }
+          ]
+        }
+      ]
+    },
     // Rôle admin de l'app, pas team_role
-    "update": { "user_condition": { "role": "admin" } },
-    "delete": { "user_condition": { "role": "admin" } }
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
   }
 }

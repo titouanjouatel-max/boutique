@@ -62,10 +62,7 @@
     "read": {
       "$or": [
         {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "created_by_id": "{{user.data.team_id}}"
+          "data.team_id": "{{user.id}}"
         },
         {
           "$and": [

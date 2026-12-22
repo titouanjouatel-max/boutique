@@ -1,23 +1,36 @@
 {
   "name": "User",
   "type": "object",
+  // Les champs avec "rls" donnent des droits : l'utilisateur ne peut pas les
+  // modifier lui-même, seules les fonctions serveur les écrivent.
   "properties": {
     "plan": {
       "type": "string",
       "enum": ["free", "starter", "pro", "enterprise"],
-      "default": "free"
+      "default": "free",
+      "rls": { "update": { "user_condition": { "collaborator_role": "editor" } } }
     },
     "nickname": { "type": "string" },
-    // Le propriétaire d'équipe a team_id = son propre id
-    "team_id": { "type": "string" },
+    // Vide ou égal à son propre id = propriétaire de son équipe
+    "team_id": {
+      "type": "string",
+      "rls": { "update": { "user_condition": { "collaborator_role": "editor" } } }
+    },
     "team_role": {
       "type": "string",
       "enum": ["membre", "admin"],
-      "default": "membre"
+      "default": "membre",
+      "rls": { "update": { "user_condition": { "collaborator_role": "editor" } } }
     },
     "perms": {
       "type": "array",
-      "items": { "type": "string", "enum": ["comptes", "leads", "recrutement"] }
+      "items": { "type": "string", "enum": ["comptes", "leads", "recrutement"] },
+      "rls": { "update": { "user_condition": { "collaborator_role": "editor" } } }
+    },
+    // Équipe dont l'utilisateur peut modifier les Comptes (dérivé de team_role et perms)
+    "comptes_team_id": {
+      "type": ["string", "null"],
+      "rls": { "update": { "user_condition": { "collaborator_role": "editor" } } }
     },
     "language": {
       "type": "string",

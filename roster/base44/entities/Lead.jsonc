@@ -130,10 +130,7 @@
     "read": {
       "$or": [
         {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "created_by_id": "{{user.data.team_id}}"
+          "data.team_id": "{{user.id}}"
         },
         {
           "$and": [
@@ -150,15 +147,28 @@
       ]
     },
     "create": {
-      "created_by_id": "{{user.id}}"
+      "$or": [
+        {
+          "data.team_id": "{{user.id}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team_id": "{{user.data.team_id}}"
+            },
+            {
+              "data.team_id": {
+                "$ne": null
+              }
+            }
+          ]
+        }
+      ]
     },
     "update": {
       "$or": [
         {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "created_by_id": "{{user.data.team_id}}"
+          "data.team_id": "{{user.id}}"
         },
         {
           "$and": [
@@ -177,10 +187,7 @@
     "delete": {
       "$or": [
         {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "created_by_id": "{{user.data.team_id}}"
+          "data.team_id": "{{user.id}}"
         },
         {
           "$and": [

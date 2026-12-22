@@ -26,13 +26,8 @@ export default function AppLayout() {
 
   useEffect(() => {
     const load = async () => {
-      let me = await base44.auth.me();
-      if (!me.team_id) {
-        const team = { team_id: me.id, team_role: "admin" };
-        await base44.auth.updateMe(team);
-        me = { ...me, ...team };
-      }
-      setUser(me);
+      // Sans team_id, l'utilisateur est propriétaire de sa propre équipe (voir lib/team).
+      setUser(await base44.auth.me());
       const res = await base44.functions.invoke("listTeamMembers", {});
       setMembers(res.data?.members || []);
     };
