@@ -1,6 +1,5 @@
 import { base44 } from "@/api/base44Client";
-
-const PAGE = 500;
+import { bulkUpdateAll, listAll } from "@/lib/accountColumnOptionsStore";
 
 /** Rattache les catégories sans tableau au premier tableau de leur espace (créé si besoin). */
 export async function migrateAccountBoards(workspaces, groups, boards, teamId) {
@@ -23,9 +22,7 @@ export async function migrateAccountBoards(workspaces, groups, boards, teamId) {
     }
 
     const updates = orphans.map((g) => ({ id: g.id, board_id: board.id }));
-    for (let i = 0; i < updates.length; i += PAGE) {
-      await AccountGroup.bulkUpdate(updates.slice(i, i + PAGE));
-    }
+    await bulkUpdateAll(AccountGroup, updates);
     const ids = new Set(orphans.map((g) => g.id));
     nextGroups = nextGroups.map((g) => (ids.has(g.id) ? { ...g, board_id: board.id } : g));
   }
@@ -38,13 +35,7 @@ export async function deleteAccountBoard(board) {
   const { AccountBoard, AccountGroup, SocialAccount } = base44.entities;
   const scope = { board_id: board.id, workspace_id: board.workspace_id };
 
-  const ids = [];
-  let page;
-  do {
-    page = await AccountGroup.filter(scope, "id", PAGE, ids.length);
-    ids.push(...page.map((g) => g.id));
-  } while (page.length === PAGE);
-
+  const ids = (await listAll(AccountGroup, scope)).map((g) => g.id);
   for (const group_id of ids) await SocialAccount.deleteMany({ group_id });
   await AccountGroup.deleteMany(scope);
   await AccountBoard.delete(board.id);

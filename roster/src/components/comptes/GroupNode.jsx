@@ -2,25 +2,20 @@ import { useRef, useState } from "react";
 import { ChevronDown, ChevronRight, FolderPlus, GripVertical, Trash2, X } from "lucide-react";
 import AccountItem from "@/components/comptes/AccountItem";
 import AddColumnButton from "@/components/comptes/AddColumnButton";
+import CategoryActivityButton from "@/components/comptes/CategoryActivityButton";
 import CategoryColumns from "@/components/comptes/CategoryColumns";
 import CategoryColumnsHeader from "@/components/comptes/CategoryColumnsHeader";
 import ColumnHeaderCell from "@/components/comptes/ColumnHeaderCell";
 import ColumnTypeMenu from "@/components/comptes/ColumnTypeMenu";
 import GroupColorButton from "@/components/comptes/GroupColorButton";
 import GroupNameEditor from "@/components/comptes/GroupNameEditor";
+import GroupSelectBox from "@/components/comptes/GroupSelectBox";
 import InlineAccountCreator from "@/components/comptes/InlineAccountCreator";
 import TagColumnsViewport from "@/components/comptes/TagColumnsViewport";
 import TreeBranch from "@/components/comptes/TreeBranch";
 import { Button } from "@/components/ui/button";
-import {
-  ACCOUNT_NAME_COLUMN,
-  accountColumns,
-  accountColumnType,
-  accountNameColumns,
-  accountNameVisible,
-  DEFAULT_ACCOUNT_COLUMNS,
-} from "@/lib/accountColumns";
-import { buildSuggestions } from "@/lib/columnSuggestions";
+import useGroupColumns from "@/hooks/use-group-columns";
+import { ACCOUNT_NAME_COLUMN } from "@/lib/accountColumns";
 import { groupColor } from "@/lib/groupColors";
 import { descendantIds } from "@/lib/groupTree";
 import { moveItem } from "@/lib/moveItem";
@@ -35,6 +30,7 @@ export default function GroupNode({
   actions,
   members = [],
   editable = true,
+  selection,
   dragHandleProps,
   renderChildren,
   grouped = false,
@@ -43,7 +39,6 @@ export default function GroupNode({
 }) {
   const storageKey = "account-group-open:" + group.id;
   const [open, setOpen] = useState(() => localStorage.getItem(storageKey) !== "false");
-  const [draftWidths, setDraftWidths] = useState({});
   const draggedColumn = useRef(null);
 
   const c = groupColor(group.color);
@@ -57,40 +52,22 @@ export default function GroupNode({
   const summary = `${plural(categoryTotal, "catégorie")} · ${plural(total, "compte")}`;
   const canCreate = editable && !isRoot && children.length === 0;
 
-  const columns = accountColumns(group);
-  const showAccountName = accountNameVisible(group);
-  const accountNameType = accountColumnType(group, ACCOUNT_NAME_COLUMN);
-  const columnWidths = Object.fromEntries(
-    columns.map((col) => [col, draftWidths[col] ?? group.column_widths?.[col] ?? 128])
-  );
-  const columnTypes = Object.fromEntries(
-    columns.map((col) => [col, accountColumnType(group, col)])
-  );
-  const suggestions = buildSuggestions(columns, accounts);
+  const {
+    columns,
+    showAccountName,
+    accountNameType,
+    withNameState,
+    setColumnType,
+    hideAccountName,
+    addColumn,
+    headerProps,
+    accountNameProps,
+    cellProps,
+  } = useGroupColumns({ group, accounts, actions, editable, defaultWidth: 128 });
 
   const toggle = () => {
     localStorage.setItem(storageKey, String(!open));
     setOpen(!open);
-  };
-
-  // Garde le marqueur « nom masqué » quand la liste des colonnes change.
-  const withNameState = (next) =>
-    showAccountName ? next : accountNameColumns({ ...group, columns: next }, false);
-
-  const setColumnType = (column, type) =>
-    actions.updateGroup(group, { column_types: { ...group.column_types, [column]: type } });
-
-  const addColumn = (name, type) => {
-    if (name.toLowerCase() === "accounts") {
-      return actions.updateGroup(group, {
-        columns: accountNameColumns(group, true),
-        column_types: { ...group.column_types, [ACCOUNT_NAME_COLUMN]: type },
-      });
-    }
-    return actions.updateGroup(group, {
-      columns: withNameState([...new Set([...columns, name])]),
-      column_types: { ...group.column_types, [name]: type },
-    });
   };
 
   const reorderColumn = (source, target) => {
@@ -98,14 +75,15 @@ export default function GroupNode({
     if (next) actions.reorderColumns(group, withNameState(next));
   };
 
-  const columnProps = {
-    columns,
-    columnTypes,
-    columnWidths,
-    suggestions,
-    accountNameVisible: showAccountName,
-    onColumnDrop: reorderColumn,
-  };
+  const activityButton = (
+    <CategoryActivityButton
+      group={group}
+      groups={groups}
+      teamId={actions.activity?.teamId}
+      actorName={actions.activity?.actorName}
+      editable={editable}
+    />
+  );
   const Chevron = open ? ChevronDown : ChevronRight;
 
   return (
@@ -150,6 +128,14 @@ export default function GroupNode({
               <GripVertical className="w-4 h-4" />
             </span>
           )}
+          {selection && (
+            <GroupSelectBox
+              group={group}
+              groups={groups}
+              accounts={accounts}
+              selection={selection}
+            />
+          )}
           <button
             type="button"
             onClick={toggle}
@@ -165,13 +151,18 @@ export default function GroupNode({
               isRoot && open && "flex items-center gap-3"
             )}
           >
-            <GroupNameEditor
-              group={group}
-              onSave={actions.updateGroup}
-              editable={editable}
-              prominent={isRoot}
-              className={isRoot ? c.text : ""}
-            />
+            <div className="flex min-w-0 items-center gap-1">
+              <div className="min-w-0">
+                <GroupNameEditor
+                  group={group}
+                  onSave={actions.updateGroup}
+                  editable={editable}
+                  prominent={isRoot}
+                  className={isRoot ? c.text : ""}
+                />
+              </div>
+              {isRoot && activityButton}
+            </div>
             {isRoot && (
               <p
                 className={cn(
@@ -191,6 +182,7 @@ export default function GroupNode({
               {total}
             </span>
           )}
+          {!isRoot && activityButton}
         </div>
 
         {!isRoot && (
@@ -245,6 +237,7 @@ export default function GroupNode({
               <div className={cn("rounded-lg border-l-4 bg-background", c.border, c.edge)}>
                 <div className="rounded-lg bg-muted/40">
                   <div className="flex items-center gap-2 border-b px-2 py-1 text-xs font-medium">
+                    {selection && <span className="w-3.5 shrink-0" />}
                     {showAccountName && (
                       <div className="group/col flex w-40 shrink-0 items-center gap-1 pl-7">
                         <span className="truncate">{ACCOUNT_NAME_COLUMN}</span>
@@ -258,11 +251,7 @@ export default function GroupNode({
                               type="button"
                               title="Supprimer la colonne"
                               aria-label={`Supprimer la colonne ${ACCOUNT_NAME_COLUMN}`}
-                              onClick={() =>
-                                actions.updateGroup(group, {
-                                  columns: accountNameColumns(group, false),
-                                })
-                              }
+                              onClick={hideAccountName}
                               className="shrink-0 text-muted-foreground opacity-0 hover:text-destructive focus-visible:opacity-100 group-hover/col:opacity-100"
                             >
                               <X className="w-3 h-3" />
@@ -272,31 +261,13 @@ export default function GroupNode({
                       </div>
                     )}
                     <TagColumnsViewport count={columns.length} scrollKey={group.id}>
-                      {columns.map((column, index) => (
+                      {columns.map((column) => (
                         <ColumnHeaderCell
                           key={column}
+                          {...headerProps(column)}
                           className="group/col"
-                          column={column}
-                          width={columnWidths[column]}
-                          type={columnTypes[column]}
-                          last={index === columns.length - 1}
-                          editable={editable}
-                          renamable={editable && !DEFAULT_ACCOUNT_COLUMNS.includes(column)}
                           dragType="text/account-column"
                           dragRef={draggedColumn}
-                          onRename={(name) => actions.renameColumn(group, column, name)}
-                          onTypeChange={(type) => setColumnType(column, type)}
-                          onResize={(width) =>
-                            setDraftWidths((widths) => ({ ...widths, [column]: width }))
-                          }
-                          onResizeCommit={(width) =>
-                            actions.updateColumnWidth(group, column, width)
-                          }
-                          onRemove={() =>
-                            actions.updateGroup(group, {
-                              columns: withNameState(columns.filter((x) => x !== column)),
-                            })
-                          }
                           onDropColumn={reorderColumn}
                         />
                       ))}
@@ -317,8 +288,10 @@ export default function GroupNode({
                       scrollKey={group.id}
                       onUpdate={actions.updateAccount}
                       onDelete={actions.deleteAccount}
-                      accountNameType={accountNameType}
-                      {...columnProps}
+                      selection={selection}
+                      onColumnDrop={reorderColumn}
+                      {...accountNameProps}
+                      {...cellProps}
                     />
                   ))}
                   {canCreate && (
@@ -326,7 +299,9 @@ export default function GroupNode({
                       members={members}
                       scrollKey={group.id}
                       onCreate={(data) => actions.createAccount(group.id, data)}
-                      {...columnProps}
+                      selection={!!selection}
+                      onColumnDrop={reorderColumn}
+                      {...cellProps}
                     />
                   )}
                 </div>

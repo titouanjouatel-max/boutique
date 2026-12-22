@@ -19,7 +19,10 @@ export default function InlineAccountCreator({
   columnWidths = {},
   suggestions = {},
   accountNameVisible = true,
+  statusOptionsByColumn = {},
+  onSaveStatusOptions,
   onColumnDrop,
+  selection = false,
 }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -72,6 +75,7 @@ export default function InlineAccountCreator({
   return (
     <>
       <div className="flex h-8 items-center gap-2 border-b px-2">
+        {selection && <span className="w-3.5 shrink-0" />}
         {accountNameVisible && (
           <div className={cn("shrink-0", compact ? "w-32" : "w-40")}>
             <Input
@@ -102,6 +106,8 @@ export default function InlineAccountCreator({
                 disabled={saving}
                 value={customFields[column] || ""}
                 suggestions={suggestions[column] || []}
+                statusOptions={statusOptionsByColumn[column]}
+                onSaveStatusOptions={(o) => onSaveStatusOptions(column, o)}
                 onCommit={(value) =>
                   setCustomFields((fields) => ({ ...fields, [column]: value }))
                 }

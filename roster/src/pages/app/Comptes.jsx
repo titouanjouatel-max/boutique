@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { DragDropContext } from "@hello-pangea/dnd";
-import { FolderPlus, List } from "lucide-react";
+import { FolderPlus, LayoutGrid, List } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import AccountFilter from "@/components/comptes/AccountFilter";
+import AccountHideFilter from "@/components/comptes/AccountHideFilter";
+import AccountQuickFilters from "@/components/comptes/AccountQuickFilters";
+import BulkActionsBar from "@/components/comptes/BulkActionsBar";
 import ConfirmDeleteDialog from "@/components/comptes/ConfirmDeleteDialog";
+import KanbanBoard from "@/components/comptes/KanbanBoard";
 import NewGroupDialog from "@/components/comptes/NewGroupDialog";
 import SortableGroupList from "@/components/comptes/SortableGroupList";
 import WorkspaceHome from "@/components/comptes/WorkspaceHome";
@@ -13,32 +18,54 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import useAccountBoards from "@/hooks/use-account-boards";
 import { migrateAccountBoards } from "@/lib/accountBoards";
 import {
+  accountColumns,
+  accountColumnType,
   DEFAULT_ACCOUNT_COLUMNS,
   DEFAULT_COLUMN_TYPES,
   DEFAULT_STATUS_OPTIONS,
 } from "@/lib/accountColumns";
+import {
+  emptyFilter,
+  emptyHidden,
+  hiddenGroupIds,
+  isFilterActive,
+  matchAccount,
+  UNASSIGNED,
+  visibleGroups,
+} from "@/lib/accountFilter";
 import addCategoryColumn from "@/lib/addCategoryColumn";
+import { recordCategoryEvent } from "@/lib/categoryActivity";
+import { KANBAN_ENABLED } from "@/lib/features";
 import { GROUP_COLOR_KEYS } from "@/lib/groupColors";
 import { sortGroups } from "@/lib/groupOrder";
 import { descendantIds } from "@/lib/groupTree";
 import { cleanHandle } from "@/lib/handle";
+import { moveItem } from "@/lib/moveItem";
 import renameAccountColumn from "@/lib/renameAccountColumn";
 import { renameKey } from "@/lib/renameKey";
+import saveAccountStatusOptions from "@/lib/saveAccountStatusOptions";
+import { formatTag, parseTag } from "@/lib/tags";
 import { canEdit } from "@/lib/team";
 import { cn } from "@/lib/utils";
 
 const { AccountBoard, AccountColumnOptions, AccountGroup, SocialAccount, Workspace } =
   base44.entities;
 
+const SAVE_ERROR = "La dernière modification n’a pas pu être enregistrée. Rechargez la page.";
+
 const mergeById = (rows, updates) => {
   const byId = new Map(updates.map((u) => [u.id, u]));
   return rows.map((row) => (byId.has(row.id) ? { ...row, ...byId.get(row.id) } : row));
 };
 
+const isTeamGroup = (g, teamId) => g.team_id === teamId || g.created_by_id === teamId;
+
 export default function Comptes() {
   const { user, members = [] } = useOutletContext() || {};
   const editable = canEdit(user, "comptes");
   const teamId = user?.team_id || user?.id;
+  const actorName =
+    user?.pseudo || user?.nickname || user?.full_name || user?.email || "Membre";
 
   const [groups, setGroups] = useState([]);
   const [accounts, setAccounts] = useState([]);
@@ -48,6 +75,9 @@ export default function Comptes() {
   const [view, setView] = useState("list");
   const [confirm, setConfirm] = useState({ open: false, type: null, target: null });
   const [groupDialog, setGroupDialog] = useState({ open: false, parent_id: null });
+  const [filter, setFilter] = useState(emptyFilter);
+  const [hidden, setHidden] = useState(emptyHidden);
+  const [selected, setSelected] = useState([]);
   const [workspaces, setWorkspaces] = useState([]);
   const [workspaceId, setWorkspaceId] = useState(
     () => localStorage.getItem("comptes_ws") || null
@@ -56,6 +86,8 @@ export default function Comptes() {
   const removeGroups = (ids) => {
     setGroups((list) => list.filter((g) => !ids.includes(g.id)));
     setAccounts((list) => list.filter((a) => !ids.includes(a.group_id)));
+    const removed = accounts.filter((a) => ids.includes(a.group_id)).map((a) => a.id);
+    setSelected((list) => list.filter((id) => !removed.includes(id)));
   };
 
   const { setBoards, workspaceBoards, activeBoard, enterWorkspace, selectBoard, manageBoard } =
@@ -63,7 +95,10 @@ export default function Comptes() {
       workspaceId,
       teamId,
       editable,
-      resetSelection: () => {},
+      resetSelection: () => {
+        setSelected([]);
+        setFilter(emptyFilter);
+      },
       onDeleted: removeGroups,
     });
 
@@ -102,7 +137,7 @@ export default function Comptes() {
     );
     setGroups(
       migrated.groups.map((g) => {
-        if (g.team_id !== teamId && g.created_by_id !== teamId) return g;
+        if (!isTeamGroup(g, teamId)) return g;
         return {
           ...g,
           status_options_by_column: { ...g.status_options_by_column, ...shared },
@@ -126,7 +161,24 @@ export default function Comptes() {
     try {
       await promise;
     } catch {
-      setError("La dernière modification n’a pas pu être enregistrée. Rechargez la page.");
+      setError(SAVE_ERROR);
+    }
+  };
+
+  /** Historique : son échec n'annule jamais l'action qui vient de réussir. */
+  const logEvent = async (groupId, eventType, message, targetName, sourceGroups = groups) => {
+    try {
+      await recordCategoryEvent({
+        groupId,
+        groups: sourceGroups,
+        teamId,
+        actorName,
+        eventType,
+        message,
+        targetName,
+      });
+    } catch (err) {
+      console.error("Événement non enregistré :", err);
     }
   };
 
@@ -181,7 +233,26 @@ export default function Comptes() {
   );
   const wsGroupIds = new Set(wsGroups.map((g) => g.id));
   const wsAccounts = accounts.filter((a) => wsGroupIds.has(a.group_id));
-  const roots = wsGroups.filter((g) => !g.parent_id);
+  const allColumns = [...new Set(wsGroups.flatMap(accountColumns))];
+
+  const filtering = isFilterActive(filter);
+  const concealedGroups = hiddenGroupIds(wsGroups, hidden.groups);
+  const concealedAccounts = hidden.tags.length > 0 || hidden.managers.length > 0;
+  const unhiddenGroups = wsGroups.filter((g) => !concealedGroups.has(g.id));
+  const unhiddenAccounts = wsAccounts.filter(
+    (a) =>
+      !concealedGroups.has(a.group_id) &&
+      !hidden.managers.includes(a.manager_id || UNASSIGNED) &&
+      !Object.values(a.custom_fields || {}).some((value) => hidden.tags.includes(value))
+  );
+  const shownAccounts = filtering
+    ? unhiddenAccounts.filter((a) => matchAccount(a, filter))
+    : unhiddenAccounts;
+  const shownGroups =
+    filtering || concealedAccounts
+      ? visibleGroups(unhiddenGroups, shownAccounts, filter.search)
+      : unhiddenGroups;
+  const roots = shownGroups.filter((g) => !g.parent_id);
 
   const patchGroup = (id, data) => setGroups((list) => mergeById(list, [{ id, ...data }]));
 
@@ -194,7 +265,7 @@ export default function Comptes() {
     if (parent_id) {
       color = groups.find((g) => g.id === parent_id)?.color;
     } else {
-      const used = roots.map((g) => g.color);
+      const used = wsGroups.filter((g) => !g.parent_id).map((g) => g.color);
       color = GROUP_COLOR_KEYS.find((key) => key !== "none" && !used.includes(key));
       if (!color) throw new Error("Toutes les couleurs sont déjà utilisées.");
     }
@@ -219,16 +290,36 @@ export default function Comptes() {
     });
     const nextGroups = [...groups, g];
     setGroups(nextGroups);
+    await logEvent(
+      g.id,
+      "category_created",
+      `Catégorie « ${g.name} » ajoutée`,
+      g.name,
+      nextGroups
+    );
   };
 
   const updateGroup = async (group, data) => {
-    await AccountGroup.update(group.id, data);
+    try {
+      await AccountGroup.update(group.id, data);
+    } catch (err) {
+      setError(SAVE_ERROR);
+      throw err;
+    }
     patchGroup(group.id, data);
+    const name = data.name || group.name;
+    await logEvent(group.id, "category_updated", `Catégorie « ${name} » modifiée`, name);
   };
 
   const deleteGroup = (target) => setConfirm({ open: true, type: "group", target });
 
   const doDeleteGroup = async (group) => {
+    await logEvent(
+      group.id,
+      "category_deleted",
+      `Catégorie « ${group.name} » et son contenu supprimés`,
+      group.name
+    );
     const ids = descendantIds(group.id, groups);
     for (const account of accounts.filter((a) => ids.includes(a.group_id))) {
       await SocialAccount.delete(account.id);
@@ -242,16 +333,29 @@ export default function Comptes() {
     if (destination.index === source.index) return;
     const moved = groups.find((g) => g.id === draggableId);
     if (!moved) return;
-    const siblings = sortGroups(
-      groups.filter(
-        (g) =>
-          (g.parent_id || null) === (moved.parent_id || null) && g.board_id === moved.board_id
+    const siblings = (list) =>
+      sortGroups(
+        list.filter(
+          (g) =>
+            (g.parent_id || null) === (moved.parent_id || null) && g.board_id === moved.board_id
+        )
+      ).map((g) => g.id);
+    // Les index viennent de la liste affichée : des catégories peuvent être masquées.
+    const target = siblings(shownGroups)[destination.index];
+    const ids = moveItem(siblings(groups), moved.id, target);
+    if (!ids) return;
+    const updates = ids.map((id, sort_order) => ({ id, sort_order }));
+    setGroups((list) => mergeById(list, updates));
+    persist(
+      AccountGroup.bulkUpdate(updates).then(() =>
+        logEvent(
+          moved.id,
+          "category_reordered",
+          `Catégorie « ${moved.name} » déplacée`,
+          moved.name
+        )
       )
     );
-    siblings.splice(destination.index, 0, siblings.splice(source.index, 1)[0]);
-    const updates = siblings.map((g, sort_order) => ({ id: g.id, sort_order }));
-    setGroups((list) => mergeById(list, updates));
-    persist(AccountGroup.bulkUpdate(updates));
   };
 
   // --- Colonnes --------------------------------------------------------------
@@ -275,6 +379,38 @@ export default function Comptes() {
       setAccounts((list) => mergeById(list, batch))
     );
     patchGroup(group.id, data);
+    await logEvent(
+      group.id,
+      "column_renamed",
+      `Colonne « ${oldName} » renommée en « ${newName} »`,
+      newName
+    );
+  };
+
+  const updateStatusOptions = async (group, column, options) => {
+    if (!editable) return;
+    await saveAccountStatusOptions(
+      group,
+      column,
+      options,
+      (batch) => setAccounts((list) => mergeById(list, batch)),
+      teamId
+    );
+    setColumnOptions((shared) => ({ ...shared, [column]: options }));
+    setGroups((list) =>
+      list.map((g) => {
+        const concerned =
+          isTeamGroup(g, teamId) &&
+          accountColumns(g).includes(column) &&
+          accountColumnType(g, column) === "status";
+        if (!concerned) return g;
+        return {
+          ...g,
+          status_options_by_column: { ...g.status_options_by_column, [column]: options },
+          ...(column === "Status" ? { status_options: options } : {}),
+        };
+      })
+    );
   };
 
   const createCategoryColumn = async (group, name, type) => {
@@ -331,21 +467,102 @@ export default function Comptes() {
   // --- Comptes ---------------------------------------------------------------
 
   const createAccount = async (group_id, data) => {
-    const account = await SocialAccount.create({ group_id, team_id: teamId, ...data });
-    setAccounts((list) => [...list, account]);
+    const a = await SocialAccount.create({ group_id, team_id: teamId, ...data });
+    setAccounts((list) => [...list, a]);
+    await logEvent(group_id, "account_created", `Compte ${a.handle} ajouté`, a.handle);
   };
 
   const updateAccount = async (account, data) => {
     setAccounts((list) => mergeById(list, [{ id: account.id, ...data }]));
-    await persist(SocialAccount.update(account.id, data));
+    try {
+      await SocialAccount.update(account.id, data);
+    } catch (err) {
+      const previous = Object.fromEntries(Object.keys(data).map((key) => [key, account[key]]));
+      setAccounts((list) => mergeById(list, [{ id: account.id, ...previous }]));
+      setError(SAVE_ERROR);
+      throw err;
+    }
+    await logEvent(
+      account.group_id,
+      "account_updated",
+      `Compte ${account.handle} modifié`,
+      account.handle
+    );
   };
 
   const deleteAccount = (target) => setConfirm({ open: true, type: "account", target });
 
   const doDeleteAccount = async (account) => {
     setAccounts((list) => list.filter((a) => a.id !== account.id));
+    setSelected((list) => list.filter((id) => id !== account.id));
     await SocialAccount.delete(account.id);
+    await logEvent(
+      account.group_id,
+      "account_deleted",
+      `Compte ${account.handle} supprimé`,
+      account.handle
+    );
   };
+
+  // --- Sélection -------------------------------------------------------------
+
+  const selectedAccounts = accounts.filter((a) => selected.includes(a.id));
+
+  const logSelection = (eventType, message, targetName) =>
+    Promise.all(
+      [...new Set(selectedAccounts.map((a) => a.group_id))].map((groupId) =>
+        logEvent(groupId, eventType, message, targetName)
+      )
+    );
+
+  const updateSelectedTagColor = async (column, color) => {
+    const updates = selectedAccounts.flatMap((a) => {
+      const { label } = parseTag(a.custom_fields?.[column] || "");
+      if (!label) return [];
+      const custom_fields = { ...a.custom_fields, [column]: formatTag(label, color) };
+      return [{ id: a.id, custom_fields }];
+    });
+    if (!updates.length) return;
+    setAccounts((list) => mergeById(list, updates));
+    await persist(
+      SocialAccount.bulkUpdate(updates).then(() =>
+        logSelection(
+          "accounts_updated",
+          `Couleur du tag « ${column} » modifiée pour ${updates.length} ${
+            updates.length > 1 ? "comptes" : "compte"
+          }`,
+          column
+        )
+      )
+    );
+  };
+
+  const doDeleteSelected = async () => {
+    const n = selected.length;
+    setAccounts((list) => list.filter((a) => !selected.includes(a.id)));
+    setSelected([]);
+    await Promise.all(selected.map((id) => SocialAccount.delete(id)));
+    await logSelection(
+      "accounts_deleted",
+      n > 1 ? `${n} comptes supprimés` : `${n} compte supprimé`
+    );
+  };
+
+  const selection = editable
+    ? {
+        has: (id) => selected.includes(id),
+        toggle: (id) =>
+          setSelected((list) =>
+            list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
+          ),
+        setMany: (ids, on) =>
+          setSelected((list) => {
+            const others = list.filter((id) => !ids.includes(id));
+            return on ? [...others, ...ids] : others;
+          }),
+        applyTagColor: updateSelectedTagColor,
+      }
+    : null;
 
   const actions = {
     createGroup,
@@ -358,9 +575,11 @@ export default function Comptes() {
     reorderCategoryColumns,
     updateColumnWidth,
     renameColumn,
+    updateStatusOptions,
     createCategoryColumn,
     updateCategoryColumnWidth,
     renameCategoryColumn,
+    activity: { teamId, actorName },
   };
 
   const handleConfirm = () => {
@@ -368,9 +587,25 @@ export default function Comptes() {
       group: doDeleteGroup,
       workspace: doDeleteWorkspace,
       account: doDeleteAccount,
+      bulk: doDeleteSelected,
     }[confirm.type];
     persist(remove(confirm.target));
   };
+
+  const showKanban = KANBAN_ENABLED && view === "kanban";
+
+  const confirmText = {
+    group: { label: confirm.target?.name, description: "et tout son contenu seront supprimés." },
+    workspace: {
+      label: confirm.target?.name,
+      description: "et tout son contenu seront supprimés.",
+    },
+    account: { label: cleanHandle(confirm.target?.handle), description: "sera supprimé." },
+    bulk: {
+      label: `${confirm.target} ${confirm.target > 1 ? "comptes" : "compte"}`,
+      description: "seront supprimés.",
+    },
+  }[confirm.type];
 
   return (
     <div className="flex flex-col md:flex-row min-h-screen">
@@ -415,12 +650,32 @@ export default function Comptes() {
                 </h1>
               </div>
               <div className={cn("flex flex-wrap items-center gap-2", !activeBoard && "hidden")}>
+                <AccountQuickFilters members={members} value={filter} onChange={setFilter} />
+                <AccountFilter
+                  accounts={wsAccounts}
+                  columns={allColumns}
+                  value={filter}
+                  onChange={setFilter}
+                />
+                <AccountHideFilter
+                  groups={wsGroups}
+                  accounts={wsAccounts}
+                  members={members}
+                  value={hidden}
+                  onChange={setHidden}
+                />
                 <Tabs value={view} onValueChange={setView}>
                   <TabsList>
                     <TabsTrigger value="list" className="gap-2">
                       <List className="w-4 h-4" />
                       Liste
                     </TabsTrigger>
+                    {KANBAN_ENABLED && (
+                      <TabsTrigger value="kanban" className="gap-2">
+                        <LayoutGrid className="w-4 h-4" />
+                        Kanban
+                      </TabsTrigger>
+                    )}
                   </TabsList>
                 </Tabs>
               </div>
@@ -433,14 +688,25 @@ export default function Comptes() {
                 Instagram » pour y ajouter vos comptes.
               </p>
             )}
-            {!loading && roots.length > 0 && (
+            {!loading && roots.length > 0 && showKanban && (
+              <KanbanBoard
+                groups={shownGroups}
+                accounts={shownAccounts}
+                actions={actions}
+                members={members}
+                selection={selection}
+              />
+            )}
+            {!loading && roots.length > 0 && !showKanban && (
               <DragDropContext onDragEnd={reorderGroups}>
                 <SortableGroupList
-                  groups={wsGroups}
-                  accounts={wsAccounts}
+                  groups={shownGroups}
+                  accounts={shownAccounts}
                   actions={actions}
                   members={members}
                   editable={editable}
+                  selection={selection}
+                  sortable={!filtering}
                 />
               </DragDropContext>
             )}
@@ -449,6 +715,21 @@ export default function Comptes() {
                 <FolderPlus />
                 Ajouter un groupe
               </Button>
+            )}
+
+            {selection && (
+              <BulkActionsBar
+                accounts={accounts}
+                groups={groups}
+                selectedIds={selected}
+                members={members}
+                columns={allColumns}
+                onUpdate={updateAccount}
+                onDelete={() =>
+                  setConfirm({ open: true, type: "bulk", target: selected.length })
+                }
+                onClear={() => setSelected([])}
+              />
             )}
 
             <NewGroupDialog
@@ -464,16 +745,8 @@ export default function Comptes() {
         <ConfirmDeleteDialog
           open={confirm.open}
           onOpenChange={(open) => setConfirm((state) => ({ ...state, open }))}
-          label={
-            confirm.type === "account"
-              ? cleanHandle(confirm.target?.handle)
-              : confirm.target?.name
-          }
-          description={
-            confirm.type === "account"
-              ? "sera supprimé."
-              : "et tout son contenu seront supprimés."
-          }
+          label={confirmText?.label}
+          description={confirmText?.description}
           onConfirm={handleConfirm}
         />
       </div>

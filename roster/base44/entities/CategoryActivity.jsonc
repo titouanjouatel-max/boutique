@@ -1,0 +1,125 @@
+{
+  "name": "CategoryActivity",
+  "type": "object",
+  "properties": {
+    "group_id": {
+      "type": "string"
+    },
+    "ancestor_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "board_id": {
+      "type": "string"
+    },
+    "team_id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "note",
+        "file",
+        "event"
+      ]
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "file_uri": {
+      "type": "string"
+    },
+    "file_name": {
+      "type": "string"
+    },
+    "actor_name": {
+      "type": "string"
+    },
+    "target_name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "group_id",
+    "ancestor_ids",
+    "board_id",
+    "team_id",
+    "type"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.data.team_id}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team_id": "{{user.data.team_id}}"
+            },
+            {
+              "data.team_id": {
+                "$ne": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.data.team_id}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team_id": "{{user.data.team_id}}"
+            },
+            {
+              "data.team_id": {
+                "$ne": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.data.team_id}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team_id": "{{user.data.team_id}}"
+            },
+            {
+              "data.team_id": {
+                "$ne": null
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Input } from "@/components/ui/input";
-import { formatTag, parseTag, TAG_DOTS, tagClass } from "@/lib/tags";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { formatTag, parseTag, TAG_COLOR_KEYS, TAG_DOTS, tagClass } from "@/lib/tags";
 import { cn } from "@/lib/utils";
 
 const MAX_SUGGESTIONS = 6;
@@ -36,9 +37,10 @@ export default function ColumnValueInput({ value, placeholder, suggestions = [],
     };
   }, [floating]);
 
-  const commit = (label, c) => {
+  const commit = (label, c, meta) => {
     const next = label.trim() ? formatTag(label.trim(), c) : "";
-    if (next !== (value || "")) onCommit(next);
+    // L'échec est signalé par la page (mise à jour optimiste annulée).
+    if (next !== (value || "")) Promise.resolve(onCommit(next, meta)).catch(() => {});
   };
 
   const matches = suggestions
@@ -53,7 +55,7 @@ export default function ColumnValueInput({ value, placeholder, suggestions = [],
 
   return (
     <div
-      className="w-full"
+      className="group/tag relative w-full"
       onMouseEnter={() => {
         // Pas d'aperçu pendant la saisie : il masquerait le curseur.
         if (text && document.activeElement !== inputRef.current) setPreview(rect());
@@ -67,7 +69,7 @@ export default function ColumnValueInput({ value, placeholder, suggestions = [],
         autoComplete="off"
         value={text}
         className={cn(
-          "h-6 px-1.5 text-xs md:text-xs shadow-none",
+          "h-6 pl-1.5 pr-5 text-xs md:text-xs shadow-none disabled:opacity-100",
           colored && tagClass(color),
           preview && "opacity-0"
         )}
@@ -85,6 +87,41 @@ export default function ColumnValueInput({ value, placeholder, suggestions = [],
         }}
         onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
       />
+
+      <Popover>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            title="Couleur"
+            aria-label="Couleur"
+            onMouseEnter={() => setPreview(null)}
+            className={cn(
+              "absolute right-1.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full opacity-0 focus-visible:opacity-100 group-focus-within/tag:opacity-100 group-hover/tag:opacity-100 disabled:hidden",
+              TAG_DOTS[color]
+            )}
+          />
+        </PopoverTrigger>
+        <PopoverContent align="end" className="app-theme flex w-auto gap-2 p-2">
+          {TAG_COLOR_KEYS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              title={key}
+              aria-label={key}
+              aria-pressed={key === color}
+              onClick={() => {
+                setColor(key);
+                commit(text, key, { colorOnly: true, color: key });
+              }}
+              className={cn(
+                "h-4 w-4 rounded-full",
+                TAG_DOTS[key],
+                key === color && "ring-2 ring-foreground ring-offset-1"
+              )}
+            />
+          ))}
+        </PopoverContent>
+      </Popover>
 
       {preview && text && (
         <div

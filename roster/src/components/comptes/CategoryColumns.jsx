@@ -1,4 +1,5 @@
 import AccountColumnField from "@/components/comptes/AccountColumnField";
+import { DEFAULT_STATUS_OPTIONS } from "@/lib/accountColumns";
 import { cn } from "@/lib/utils";
 
 /** Valeurs d'une sous-catégorie pour les colonnes définies par son parent (`owner`). */
@@ -21,6 +22,17 @@ export default function CategoryColumns({ group, owner, editable, actions }) {
         type={owner.category_column_types?.[column] || "text"}
         value={group.category_fields?.[column] || ""}
         disabled={!editable}
+        statusOptions={
+          owner.category_status_options_by_column?.[column] || DEFAULT_STATUS_OPTIONS
+        }
+        onSaveStatusOptions={(next) =>
+          actions.updateGroup(owner, {
+            category_status_options_by_column: {
+              ...owner.category_status_options_by_column,
+              [column]: next,
+            },
+          })
+        }
         onCommit={(value) =>
           actions.updateGroup(group, {
             category_fields: { ...group.category_fields, [column]: value },

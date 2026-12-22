@@ -16,6 +16,7 @@ export default function ColumnHeaderCell({
   last,
   editable,
   renamable = editable,
+  reorderable = editable,
   dragType,
   dragRef,
   className,
@@ -31,13 +32,13 @@ export default function ColumnHeaderCell({
   return (
     <div
       ref={cellRef}
-      draggable={editable}
-      title={editable ? "Glisser pour réorganiser" : undefined}
+      draggable={reorderable}
+      title={reorderable ? "Glisser pour réorganiser" : undefined}
       style={{ width }}
       className={cn(
         "relative flex h-6 shrink-0 items-center justify-center gap-1 border-l px-2",
         last && "border-r",
-        editable && "cursor-grab",
+        reorderable && "cursor-grab",
         className
       )}
       onDragStart={(event) => {
@@ -55,12 +56,12 @@ export default function ColumnHeaderCell({
         dragRef.current = null;
       }}
       onDragOver={(event) => {
-        if (editable && dragRef.current) event.preventDefault();
+        if (reorderable && dragRef.current) event.preventDefault();
       }}
       onDrop={(event) => {
+        if (!reorderable || !dragRef.current) return;
         const source = dragRef.current;
         dragRef.current = null;
-        if (!editable || !source) return;
         event.preventDefault();
         onDropColumn(source, column);
       }}

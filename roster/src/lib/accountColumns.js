@@ -48,6 +48,12 @@ export function readAccountLink(value) {
   return { url: label, text: label };
 }
 
+/** Libellé lisible d'une valeur brute : tag, lien ou texte. */
+export function valueLabel(raw) {
+  const { url, text } = readAccountLink(raw);
+  return text || url;
+}
+
 /** URL http(s) normalisée, ou `null` si la valeur n'est pas un lien web valide. */
 export function accountLinkHref(value) {
   const raw = String(value || "").trim();
@@ -60,4 +66,22 @@ export function accountLinkHref(value) {
   } catch {
     return null;
   }
+}
+
+/** Options d'une colonne « statut », complétées des libellés déjà saisis dans la catégorie. */
+export function accountStatusOptions(group, accounts = [], column = "Status") {
+  const saved = group.status_options_by_column?.[column];
+  if (Array.isArray(saved)) return saved;
+  if (column === "Status" && Array.isArray(group.status_options)) return group.status_options;
+
+  const options = column === "Status" ? [...DEFAULT_STATUS_OPTIONS] : [];
+  accounts
+    .filter((a) => a.group_id === group.id && a.custom_fields?.[column])
+    .forEach((a) => {
+      const { label, color } = parseTag(a.custom_fields[column]);
+      if (label && !options.some((o) => o.label === label)) {
+        options.push({ id: `legacy-${label}`, label, color });
+      }
+    });
+  return options;
 }

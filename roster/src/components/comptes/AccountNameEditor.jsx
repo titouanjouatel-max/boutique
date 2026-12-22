@@ -19,7 +19,9 @@ export default function AccountNameEditor({ account, onSave, editable = true, cl
     if (cancelled.current) return;
     setEditing(false);
     const next = cleanHandle(name);
-    if (next && next !== handle) await onSave(account, { handle: next });
+    if (!next || next === handle) return;
+    // L'échec est signalé par la page (mise à jour optimiste annulée).
+    await Promise.resolve(onSave(account, { handle: next })).catch(() => {});
   };
 
   if (editing) {
