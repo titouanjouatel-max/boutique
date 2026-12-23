@@ -1,6 +1,7 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.40";
 import { secrets } from "base44:runtime";
 import { getRun, webhookSecret } from "../../shared/apify.js";
+import { creatorCanRun } from "../../shared/campaignAccess.js";
 import { advanceCampaign } from "../../shared/campaignEngine.js";
 import { claimCampaign, releaseCampaign } from "../../shared/campaignLock.js";
 
@@ -35,6 +36,10 @@ Deno.serve(async (req) => {
     // Le run peut finir avant l'enregistrement de son id : le 409 fait réessayer Apify.
     if (!campaign) {
       return Response.json({ error: "Campagne pas encore synchronisée" }, { status: 409 });
+    }
+
+    if (!(await creatorCanRun(db, campaign))) {
+      return Response.json({ ok: true, skipped: "not_allowed" });
     }
 
     const token = await claimCampaign(db, campaign);

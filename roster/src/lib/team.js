@@ -18,6 +18,12 @@ export function canEdit(user, key) {
   return Array.isArray(user.perms) && user.perms.includes(key);
 }
 
+/** Affichage seulement : le serveur revérifie (base44/shared/campaignAccess.js). */
+export function canRunCampaigns(user) {
+  if (!user) return false;
+  return user.role === "admin" || (!isOwner(user) && canEdit(user, "recrutement"));
+}
+
 export function displayName(m) {
   return m?.nickname || m?.full_name || m?.email || "—";
 }

@@ -3,8 +3,10 @@ import { base44 } from "@/api/base44Client";
 import ConfirmDeleteDialog from "@/components/comptes/ConfirmDeleteDialog";
 import CampaignCard from "@/components/recrutement/CampaignCard";
 import NewCampaignDialog from "@/components/recrutement/NewCampaignDialog";
+import { canRunCampaigns } from "@/lib/team";
 
-export default function CampaignsTab() {
+export default function CampaignsTab({ user }) {
+  const allowed = canRunCampaigns(user);
   const [campaigns, setCampaigns] = useState(null);
   const [error, setError] = useState("");
   // La campagne reste affichée dans le dialog pendant son animation de fermeture.
@@ -40,9 +42,11 @@ export default function CampaignsTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
-        <NewCampaignDialog onCreated={load} />
-      </div>
+      {allowed && (
+        <div className="flex justify-end">
+          <NewCampaignDialog onCreated={load} />
+        </div>
+      )}
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {error}
@@ -52,7 +56,9 @@ export default function CampaignsTab() {
         !error && <p className="text-sm text-muted-foreground">Chargement…</p>
       ) : campaigns.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Aucune campagne. Créez-en une à partir d&apos;un ou plusieurs comptes Instagram sources.
+          {allowed
+            ? "Aucune campagne. Créez-en une à partir d'un ou plusieurs comptes Instagram sources."
+            : "Vous n'avez pas le droit de lancer des campagnes."}
         </p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">

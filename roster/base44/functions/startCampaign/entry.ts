@@ -1,5 +1,6 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.40";
 import { ACTORS, appUrlFromRequest, startRun } from "../../shared/apify.js";
+import { CAMPAIGN_FORBIDDEN, canRunCampaigns } from "../../shared/campaignAccess.js";
 import { RUNNING_STAGES } from "../../shared/campaignEngine.js";
 
 const MAX_SOURCES = 50;
@@ -9,6 +10,9 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+    if (!(await canRunCampaigns(base44.asServiceRole, user))) {
+      return Response.json({ error: CAMPAIGN_FORBIDDEN }, { status: 403 });
+    }
 
     const { campaign_id } = await req.json().catch(() => ({}));
     if (!campaign_id) return Response.json({ error: "campaign_id requis" }, { status: 400 });

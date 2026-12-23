@@ -1,4 +1,5 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.40";
+import { CAMPAIGN_FORBIDDEN, canRunCampaigns } from "../../shared/campaignAccess.js";
 import { advanceCampaign } from "../../shared/campaignEngine.js";
 import { claimCampaign, releaseCampaign } from "../../shared/campaignLock.js";
 
@@ -7,6 +8,9 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+    if (!(await canRunCampaigns(base44.asServiceRole, user))) {
+      return Response.json({ error: CAMPAIGN_FORBIDDEN }, { status: 403 });
+    }
 
     const { campaign_id } = await req.json().catch(() => ({}));
     const campaign = campaign_id

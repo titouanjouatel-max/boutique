@@ -16,6 +16,8 @@ export const ERROR_EN = {
   "Note vide.": "Empty note.",
   "Permission de gestion des leads requise.": "Lead management permission required.",
   "Run non terminé": "Run not completed",
+  "Vous n'avez pas le droit de lancer des campagnes.":
+    "You are not allowed to launch campaigns.",
   "Token manquant": "Missing token",
   "Vous êtes déjà propriétaire de cette équipe.": "You already own this team.",
   "activity_id requis": "Activity ID required",

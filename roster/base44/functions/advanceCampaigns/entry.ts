@@ -1,4 +1,5 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.40";
+import { creatorCanRun } from "../../shared/campaignAccess.js";
 import { advanceCampaign, RUNNING_STAGES } from "../../shared/campaignEngine.js";
 import { claimCampaign, releaseCampaign } from "../../shared/campaignLock.js";
 
@@ -24,6 +25,9 @@ async function safeAdvance(db, current) {
 }
 
 async function processCampaign(db, campaign, deadline) {
+  if (!(await creatorCanRun(db, campaign))) {
+    return { steps: 0, stage: campaign.stage, skipped: "not_allowed" };
+  }
   const token = await claimCampaign(db, campaign);
   if (!token) return { steps: 0, stage: campaign.stage, skipped: "already_processing" };
 

@@ -27,7 +27,7 @@ export default function RecruitmentAccountView({ user, accountId, editable }) {
       </TabsContent>
       {CAMPAIGNS_ENABLED && (
         <TabsContent value="campagnes">
-          <CampaignsTab />
+          <CampaignsTab user={user} />
         </TabsContent>
       )}
     </Tabs>
