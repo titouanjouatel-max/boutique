@@ -63,7 +63,8 @@ export async function startRun(
       {
         eventTypes: RUN_EVENTS,
         requestUrl: `${appUrl}/functions/apifyCampaignWebhook`,
-        payloadTemplate: '{"runId":"{{resource.id}}"}',
+        // Sans guillemets : Apify ne remplace pas les variables placées dans une chaîne.
+        payloadTemplate: '{"runId":{{resource.id}}}',
         headersTemplate: JSON.stringify({ "x-apify-webhook-secret": webhookKey }),
       },
     ];

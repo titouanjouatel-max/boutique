@@ -60,6 +60,8 @@ Deno.serve(async (req) => {
     }
     return Response.json({ ok: true, steps, stage });
   } catch (error) {
+    // Apify ne montre pas la réponse : la cause doit rester dans les journaux.
+    console.error("Webhook Apify en échec :", error?.message || error);
     return Response.json({ error: error.message }, { status: 500 });
   }
 });
