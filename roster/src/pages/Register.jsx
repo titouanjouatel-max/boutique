@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Lock, Mail, UserPlus } from "lucide-react";
+import { Lock, Mail } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import {
   AuthError,
@@ -112,7 +112,6 @@ export default function Register() {
 
   return (
     <AuthLayout
-      icon={UserPlus}
       title="Create your account"
       subtitle="Sign up to get started"
       footer={

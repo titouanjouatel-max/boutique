@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Lock, LogIn, Mail } from "lucide-react";
+import { Lock, Mail } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import {
   AuthError,
@@ -36,7 +36,6 @@ export default function Login() {
 
   return (
     <AuthLayout
-      icon={LogIn}
       title="Welcome back"
       subtitle="Log in to your account"
       footer={

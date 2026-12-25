@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { AtSign, LogOut, Menu, MessageSquare, Settings, Users, UsersRound } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import Logo from "@/components/Logo";
 import FeedbackWidget from "@/components/app/FeedbackWidget";
 import ThemeToggle from "@/components/app/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,13 @@ export default function AppLayout() {
           open ? "w-60" : "w-16"
         )}
       >
-        <div className="h-14 px-3 border-b font-heading font-semibold flex items-center gap-2">
+        <div
+          className={cn(
+            "px-3 border-b font-heading font-semibold flex items-center gap-2",
+            open ? "h-14" : "flex-col py-3"
+          )}
+        >
+          {!open && <Logo />}
           <button
             type="button"
             aria-label="Menu"
@@ -54,7 +61,12 @@ export default function AppLayout() {
           >
             <Menu className="w-5 h-5" />
           </button>
-          {open && <span>Roster</span>}
+          {open && (
+            <>
+              <Logo className="w-7 h-7" />
+              <span>Roster</span>
+            </>
+          )}
         </div>
 
         <nav className="flex-1 p-3 space-y-1">
