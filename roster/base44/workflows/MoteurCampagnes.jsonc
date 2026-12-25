@@ -4,7 +4,7 @@
   "trigger": {
     "config": {
       "trigger_type": "scheduled",
-      "cron_expression": "*/5 * * * *",
+      "cron_expression": "*/30 * * * *",
       "timezone": "Europe/Paris"
     }
   },
@@ -23,7 +23,7 @@
           "then": "end",
           "x-base44": {
             "title": "Faire avancer les campagnes",
-            "description": "Toutes les 5 minutes"
+            "description": "Toutes les 30 minutes"
           }
         }
       }
