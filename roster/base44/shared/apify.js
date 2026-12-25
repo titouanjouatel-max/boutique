@@ -4,6 +4,7 @@ const API = "https://api.apify.com/v2";
 
 export const ACTORS = {
   following: "datavoyantlab~instagram-following-scraper",
+  followers: "scraping_solutions~instagram-scraper-followers-following-no-cookies",
   profiles: "apify~instagram-profile-scraper",
   posts: "apify~instagram-scraper",
 };

@@ -1,7 +1,8 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.40";
-import { ACTORS, appUrlFromRequest, startRun } from "../../shared/apify.js";
+import { appUrlFromRequest } from "../../shared/apify.js";
 import { CAMPAIGN_FORBIDDEN, canRunCampaigns } from "../../shared/campaignAccess.js";
 import { RUNNING_STAGES } from "../../shared/campaignEngine.js";
+import { startSources } from "../../shared/campaignSources.js";
 
 const MAX_SOURCES = 50;
 
@@ -32,7 +33,7 @@ Deno.serve(async (req) => {
     }
 
     const appUrl = appUrlFromRequest(req) || campaign.app_url || "";
-    const { runId, datasetId } = await startRun(ACTORS.following, { usernames }, { appUrl });
+    const { runId, datasetId } = await startSources(campaign, usernames, { appUrl });
     const now = new Date().toISOString();
     await base44.entities.Campaign.update(campaign_id, {
       stage: "following",

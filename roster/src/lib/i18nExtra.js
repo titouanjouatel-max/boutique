@@ -157,6 +157,18 @@ export const EXTRA_EN = {
   "Supprimer la campagne": "Delete campaign",
   "trouvés": "found",
   "retenus": "kept",
+  "Recherche des abonnés": "Finding followers",
+  "Abonnés de": "Followers of",
+  "Abonnements de": "Followed by",
+  "Profils à analyser": "Profiles to analyze",
+  "Ses abonnements": "Accounts they follow",
+  "Ses abonnés": "Their followers",
+  "On scrape les comptes qui suivent ces comptes. Pour un compte certifié, Instagram n'en montre souvent que 25.":
+    "We scrape the accounts following these accounts. For a verified account, Instagram often shows only 25.",
+  "Abonnés à analyser par compte (max 5000)": "Followers to analyze per account (max 5000)",
+  "Analysez au moins 25 abonnés par compte.": "Analyze at least 25 followers per account.",
+  "Maximum 5000 abonnés par campagne, tous comptes confondus.":
+    "Maximum 5000 followers per campaign, all accounts combined.",
   "Recherche des abonnements": "Finding followed accounts",
   "Recherche des profils": "Finding profiles",
   "Fetch des liens": "Retrieving links",

@@ -12,12 +12,21 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 
 const DEFAULTS = {
   name: "",
   handles: "",
+  source_type: "following",
+  limit: "300",
   target: "50",
   min: "1000",
   max: "50000",
@@ -25,6 +34,12 @@ const DEFAULTS = {
   adult_only: false,
   auto_expand: false,
 };
+
+// Bornes appliquées aussi par le serveur (base44/shared/campaignSources.js).
+const MIN_FOLLOWERS = 25;
+const MAX_FOLLOWERS_TOTAL = 5000;
+/** Liste des abonnés + lecture des profils + activité, au tarif Apify sans abonnement. */
+const COST_PER_PROFILE = 0.004;
 
 const SWITCHES = [
   {
@@ -64,6 +79,10 @@ export default function NewCampaignDialog({ onCreated }) {
     onChange: (event) => set(key)(event.target.value),
   });
 
+  const followers = form.source_type === "followers";
+  const perSource = Math.floor(Number(form.limit) || 0);
+  const total = perSource * Math.max(1, parseHandles(form.handles).length);
+
   const submit = async (event) => {
     event.preventDefault();
     if (sending) return;
@@ -74,12 +93,23 @@ export default function NewCampaignDialog({ onCreated }) {
       return;
     }
 
+    if (followers && (perSource < MIN_FOLLOWERS || total > MAX_FOLLOWERS_TOTAL)) {
+      setError(
+        perSource < MIN_FOLLOWERS
+          ? "Analysez au moins 25 abonnés par compte."
+          : "Maximum 5000 abonnés par campagne, tous comptes confondus."
+      );
+      return;
+    }
+
     setSending(true);
     setError("");
     try {
       const campaign = await base44.entities.Campaign.create({
         name,
         source_handles,
+        source_type: form.source_type,
+        ...(followers ? { max_following_per_handle: perSource } : {}),
         target_leads: Math.min(Math.max(Number(form.target) || 1, 1), 100),
         min_followers: Number(form.min) || 0,
         max_followers: Number(form.max) || 0,
@@ -128,8 +158,38 @@ export default function NewCampaignDialog({ onCreated }) {
           <div className="space-y-2">
             <Label htmlFor="campaign-handles">Comptes Instagram sources (@)</Label>
             <Textarea {...field("handles")} rows={4} placeholder="@compte1, @compte2" />
-            <Help>On scrape les comptes suivis par ces comptes.</Help>
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="campaign-source_type">Profils à analyser</Label>
+            <Select value={form.source_type} onValueChange={set("source_type")}>
+              <SelectTrigger id="campaign-source_type">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="following">Ses abonnements</SelectItem>
+                <SelectItem value="followers">Ses abonnés</SelectItem>
+              </SelectContent>
+            </Select>
+            <Help>
+              {followers
+                ? "On scrape les comptes qui suivent ces comptes. Pour un compte certifié, Instagram n'en montre souvent que 25."
+                : "On scrape les comptes suivis par ces comptes."}
+            </Help>
+          </div>
+          {followers && (
+            <div className="space-y-2">
+              <Label htmlFor="campaign-limit">Abonnés à analyser par compte (max 5000)</Label>
+              <Input
+                {...field("limit")}
+                type="number"
+                min={MIN_FOLLOWERS}
+                max={MAX_FOLLOWERS_TOTAL}
+              />
+              <Help>
+                {`Coût Apify estimé : environ ${(total * COST_PER_PROFILE).toFixed(2)} $.`}
+              </Help>
+            </div>
+          )}
           <div className="space-y-2">
             <Label htmlFor="campaign-target">Nombre de leads à trouver (max 100)</Label>
             <Input {...field("target")} type="number" min={1} max={100} />

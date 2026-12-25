@@ -31,6 +31,13 @@
       "type": "number",
       "default": 0
     },
+    // Profils analysés : ceux que les sources suivent, ou ceux qui les suivent
+    "source_type": {
+      "type": "string",
+      "enum": ["following", "followers"],
+      "default": "following"
+    },
+    // Limite par compte source, dans les deux cas
     "max_following_per_handle": {
       "type": "number",
       "default": 300

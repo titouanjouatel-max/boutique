@@ -2,6 +2,13 @@ import { findLeadAdultLink, scanLead } from "./adultLinkScan.js";
 import { ACTORS, getDatasetItems, getRun, startRun } from "./apify.js";
 import { mapInBatches } from "./asyncBatch.js";
 import {
+  MAX_FOLLOWERS_TOTAL,
+  perSourceLimit,
+  sourceOf,
+  startSources,
+  usesFollowers,
+} from "./campaignSources.js";
+import {
   checkHardCriteria,
   normalizeFollowingItem,
   normalizePost,
@@ -151,11 +158,7 @@ async function finish(base44, c, leads) {
       .filter((username) => !scraped.includes(username))
       .slice(0, EXPANSION_SOURCES);
     if (newSources.length) {
-      const run = await startRun(
-        ACTORS.following,
-        { usernames: newSources },
-        { appUrl: c.app_url },
-      );
+      const run = await startSources(c, newSources, { appUrl: c.app_url });
       const now = nowIso();
       await updateCampaign(base44, c.id, {
         stage: "following",
@@ -187,14 +190,14 @@ const finishWithFreshLeads = async (base44, c) =>
 async function handleFollowing(base44, c, items, leads) {
   const teamId = await teamIdFor(base44, c);
   const known = new Set(leads.map((l) => l.username));
-  const perSourceLimit = Math.max(1, Number(c.max_following_per_handle || 300));
+  const limit = perSourceLimit(c);
   const fallbackSource = (c.scraped_handles || []).at(-1) || "";
   const perSource = {};
   const rows = [];
 
   for (const item of items) {
-    const source = String(item?.username || fallbackSource).replace(/^@/, "").toLowerCase();
-    if ((perSource[source] || 0) >= perSourceLimit) continue;
+    const source = String(sourceOf(c, item) || fallbackSource).replace(/^@/, "").toLowerCase();
+    if ((perSource[source] || 0) >= limit) continue;
     const lead = normalizeFollowingItem(item);
     if (!lead || known.has(lead.username)) continue;
     known.add(lead.username);
@@ -448,7 +451,9 @@ export async function advanceCampaign(base44, campaign) {
   }
 
   // Un run en échec peut avoir livré des résultats partiels : on les exploite.
-  const items = await getDatasetItems(campaign.apify_dataset_id);
+  const items = stage === "following" && usesFollowers(campaign)
+    ? await getDatasetItems(campaign.apify_dataset_id, MAX_FOLLOWERS_TOTAL)
+    : await getDatasetItems(campaign.apify_dataset_id);
   if (run.status !== "SUCCEEDED" && !items.length) {
     await updateCampaign(base44, campaign.id, {
       stage: "error",

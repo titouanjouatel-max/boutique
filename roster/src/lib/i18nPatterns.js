@@ -14,6 +14,10 @@ export const EXTRA_PATTERNS = [
     /^Relances effectuées \((\d+) dues aujourd'hui\)$/,
     (_, n) => `Follow-ups completed\n(${n} due today)`,
   ],
+  [
+    /^Coût Apify estimé : environ ([\d.]+) \$\.$/,
+    (_, amount) => `Estimated Apify cost: about $${amount}.`,
+  ],
   [/^Trouvé via (.+)$/, (_, url) => `Found via ${url}`],
   [/^Manager : (.+)$/, (_, name) => `Manager: ${name}`],
   [/^environ (\d+) min restantes$/, (_, n) => `about ${n} min remaining`],

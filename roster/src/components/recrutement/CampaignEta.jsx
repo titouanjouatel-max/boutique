@@ -27,7 +27,11 @@ export default function CampaignEta({ campaign, className = "" }) {
 
   if (!active) return null;
 
-  const { label, seconds } = STEPS[campaign.stage];
+  const { seconds } = STEPS[campaign.stage];
+  const label =
+    campaign.stage === "following" && campaign.source_type === "followers"
+      ? "Recherche des abonnés"
+      : STEPS[campaign.stage].label;
   const startedAt = new Date(campaign.stage_started_at || campaign.updated_date || now).getTime();
   const elapsed = Math.max(0, (now - startedAt) / 1000);
   const done = sum(order.slice(0, index)) + seconds * Math.min(elapsed / seconds, 0.92);

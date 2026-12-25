@@ -14,6 +14,9 @@ export default function CampaignCard({ campaign, onDelete }) {
           <div className="min-w-0">
             <div className="font-heading font-medium truncate">{campaign.name}</div>
             <div className="text-xs text-muted-foreground truncate">
+              <span>
+                {campaign.source_type === "followers" ? "Abonnés de" : "Abonnements de"}
+              </span>{" "}
               {(campaign.source_handles || []).map((h) => `@${h}`).join(", ")}
             </div>
           </div>

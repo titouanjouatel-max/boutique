@@ -124,6 +124,9 @@ function CampaignView({ id }) {
         <div className="min-w-0">
           <h1 className="text-2xl font-heading font-semibold">{campaign.name}</h1>
           <p className="text-xs text-muted-foreground">
+            <span>
+              {campaign.source_type === "followers" ? "Abonnés de" : "Abonnements de"}
+            </span>{" "}
             {(campaign.source_handles || []).map((h) => `@${h}`).join(", ")}
           </p>
         </div>
